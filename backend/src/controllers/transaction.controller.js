@@ -44,6 +44,71 @@ const findOrCreateCategory = async (userId, name, type) => {
     return category;
 };
 
+const getTransactionStatistics = async (userId, startDate, endDate) => {
+    const transactionDate = {};
+    if (startDate) transactionDate.$gte = startDate;
+    if (endDate) transactionDate.$lte = endDate;
+
+    const [stats] = await transactionModel.aggregate([
+        {
+            $match:{
+                userId,
+                ...(Object.keys(transactionDate).length > 0 && {transactionDate})
+            }
+        },
+        {
+            $group:{ //? used to group document in one bucket
+                _id:null, //? null means whole document in one bucket or we can specify that on what basis we have to group
+                totalIncome:{
+                    $sum:{
+                        $cond:[{$eq:["$type","income"]},"$amount",0] //? $eq is equality operator which check the equality and match the written condition
+                    }
+                },
+                totalExpense:{
+                    $sum:{
+                        $cond:[{$eq:["$type","expense"]},"$amount",0] //? if the equality is match then the amount is added else 0 is added
+                    }
+                },
+                incomeCount:{
+                    $sum:{
+                        $cond:[{$eq:["$type","income"]},1,0]
+                    }
+                },
+                expenseCount:{
+                    $sum:{
+                        $cond:[{$eq:["$type","expense"]},1,0]
+                    }
+                }
+            }
+        }
+    ])
+
+    console.log("stats containing income and expense information",stats);
+    const totalIncome = stats?.totalIncome ?? 0;
+    const totalExpense = stats?.totalExpense ?? 0;
+
+    return {
+        totalIncome,
+        totalExpense,
+        incomeCount: stats?.incomeCount ?? 0,
+        expenseCount: stats?.expenseCount ?? 0,
+        netCashFlow: totalIncome - totalExpense,
+    };
+};
+
+const parseStatisticsDate = (value, fieldName) => {
+    if (value === undefined) return undefined;
+    if (typeof value !== "string") {
+        throw new ApiError(400, `Invalid ${fieldName}`);
+    }
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        throw new ApiError(400, `Invalid ${fieldName}`);
+    }
+    return date;
+};
+
 export const addTransaction = asyncHandler(async(req,res)=>{
     const {isRecurring,...data} = req.body;
     
@@ -94,9 +159,24 @@ export const addTransaction = asyncHandler(async(req,res)=>{
 })
 
 export const getTransaction = asyncHandler(async(req,res)=>{
-    const transactions = await transactionModel.find({userId:req.user._id}).populate('categoryId recurringTransactionId');
-    if(!transactions) throw new ApiError(400,"No transactions found");
-    return res.status(200).json(new ApiResponse(200,transactions,"All transaction fetched successfully"));
+    const startDate = parseStatisticsDate(req.query.startDate, "start date");
+    const endDate = parseStatisticsDate(req.query.endDate, "end date");
+    if (startDate && endDate && startDate > endDate) {
+        throw new ApiError(400, "Start date must be before end date");
+    }
+
+    const [transactions, statistics] = await Promise.all([
+        transactionModel.find({userId:req.user._id}).populate('categoryId recurringTransactionId'),
+        getTransactionStatistics(req.user._id, startDate, endDate),
+    ]);
+
+    return res.status(200).json(
+        new ApiResponse(
+            200,
+            { transactions, statistics },
+            "All transactions fetched successfully"
+        )
+    );
 })
 
 export const editTransaction = asyncHandler(async (req, res) => {

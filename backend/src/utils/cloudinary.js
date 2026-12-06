@@ -16,7 +16,7 @@ const uploadOnCloudinary = async(localFilePath)=>{
         })
         console.log(`file is been uploaded successfully ${upload}`);
         fs.unlinkSync(localFilePath);
-        fs.Direct(localFilePath).removeSync();
+        // fs.Dirent(localFilePath).removeSync();
         
         return upload;
 

@@ -11,9 +11,11 @@ export const createTransaction = async(payload)=>{
     }
 }
 
-export const getTransactions = async()=>{
+export const getTransactions = async({startDate,endDate} = {})=>{
     try {
-        const response = await api.get('/transactions/getTransactions');
+        const response = await api.get('/transactions/getTransactions', {
+            params: { startDate, endDate },
+        });
         return response.data;
     } catch (err) {
         console.log("error in getting the transactions",err);
