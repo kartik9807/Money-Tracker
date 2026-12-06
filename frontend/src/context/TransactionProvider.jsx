@@ -1,31 +1,40 @@
-import { useState,useEffect } from "react";
+import { useState,useEffect,useCallback,useRef } from "react";
 import { TransactionContext } from "./TransactionContext.jsx";
 import { createTransaction, getTransactions, updateTransaction,deleteTransaction,deleteRecurring, toggleActiveState, updateRecurringTransaction } from "../services/transactionService.js";
 
+const EMPTY_STATISTICS = {
+    totalIncome: 0,
+    totalExpense: 0,
+    incomeCount: 0,
+    expenseCount: 0,
+    netCashFlow: 0,
+};
+
 export const TransactionProvider = ({ children }) => {
     const [transactions, setTransactions] = useState([]);
+    const [statistics, setStatistics] = useState(EMPTY_STATISTICS);
+    const dateRange = useRef({});
+    const requestId = useRef(0);
 
-    const checkTransaction = async()=>{
+    const getTransaction = useCallback(async(range)=>{
+        if (range) dateRange.current = range;
+        const currentRequestId = ++requestId.current;
         try {
-            const response = await getTransactions();
+            const response = await getTransactions(dateRange.current);
             if(response.success){
-                setTransactions(response.data);
+                if (currentRequestId === requestId.current) {
+                    setTransactions(response.data.transactions);
+                    setStatistics(response.data.statistics);
+                }
             }
         } catch (err) {
-            setTransactions([]);
-        }
-    }    
-
-    const getTransaction = async()=>{
-        try {
-            const response = await getTransactions();
-            if(response.success){
-                setTransactions(response.data);
+            console.error("error in getting the transactions", err);
+            if (currentRequestId === requestId.current) {
+                setTransactions([]);
+                setStatistics(EMPTY_STATISTICS);
             }
-        } catch (err) {
-            setTransactions([]);
         }
-    }
+    }, []);
 
     const addTransaction = async(payload)=>{
         try {
@@ -33,6 +42,7 @@ export const TransactionProvider = ({ children }) => {
             const response = await createTransaction(payload);
             if(response.success){
                 setTransactions((prev)=>[...prev,response.data]);
+                await getTransaction();
             }
         } catch (error) {
             console.log("error in adding transaction",error);
@@ -47,6 +57,7 @@ export const TransactionProvider = ({ children }) => {
                 setTransactions((prev)=>prev.map((t)=>{
                     return (t._id === id)?response.data:t;
                 }))
+                await getTransaction();
             }
         } catch (err) {
             console.log("error in updating transaction",err);
@@ -62,6 +73,7 @@ export const TransactionProvider = ({ children }) => {
                     const item = t.recurringTransactionId;
                     return (item && item._id === id)?response.data:t;
                 }))
+                await getTransaction();
             }
         } catch (err) {
             console.log("error in updating transaction",err);
@@ -74,6 +86,7 @@ export const TransactionProvider = ({ children }) => {
             const response = await deleteTransaction(id);
             if(response.success){
                 setTransactions((prev)=>prev.filter((item)=>item._id !== id))
+                await getTransaction();
             }
         } catch (err) {
             console.log("error in deleting transaction",err);
@@ -89,6 +102,7 @@ export const TransactionProvider = ({ children }) => {
                     const item = t.recurringTransactionId;
                     return (!item || item._id !== id);
                 }))
+                await getTransaction();
             }
         } catch (err) {
             console.log("error in deleting transaction",err);
@@ -117,14 +131,11 @@ export const TransactionProvider = ({ children }) => {
     }
 
     useEffect(() => {
-      const init = async()=>{
-        await checkTransaction();
-      }
-      init();
-    }, [])  
+        getTransaction();
+    }, [getTransaction]);
     return(
         <TransactionContext.Provider
-            value={{transactions,
+            value={{transactions,statistics,
                 getTransaction,
                 addTransaction,
                 editTransaction,
