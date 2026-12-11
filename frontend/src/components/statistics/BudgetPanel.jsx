@@ -112,7 +112,7 @@ export default function BudgetPanel({
                         </Banner>
                     )}
 
-                    <ul className="space-y-5 pb-4">
+                    <ul className="space-y-5 pb-4 max-h-75 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-none">
                         {budgets.map((budget) => {
                             const Icon = getCategoryIcon(budget.categoryName);
                             const color = getCategoryColor(budget.categoryName);
@@ -138,6 +138,7 @@ export default function BudgetPanel({
                                                     {budget.categoryName}
                                                 </p>
                                                 <p className="mt-0.5 text-xs text-[#829088]">
+                                                    {budget.period === "weekly" ? "Weekly" : "Monthly"} ·{" "}
                                                     {formatMoney(budget.spent)} of {formatMoney(budget.amount)} ·{" "}
                                                     {formatShortDate(budget.startDate)} –{" "}
                                                     {formatShortDate(budget.endDate)}

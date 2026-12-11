@@ -25,7 +25,16 @@ const rangeForPeriod = (period, dateValue) => {
     };
 };
 
-export default function BudgetDialog({ open, month, budget, saving, error, onClose, onSubmit }) {
+export default function BudgetDialog({
+    open,
+    month,
+    referenceDate,
+    budget,
+    saving,
+    error,
+    onClose,
+    onSubmit,
+}) {
     const [categoryName, setCategoryName] = useState(budget?.categoryName ?? "Food");
     const [amount, setAmount] = useState(String(budget?.amount ?? ""));
     const [period, setPeriod] = useState(budget?.period ?? "monthly");
@@ -129,7 +138,10 @@ export default function BudgetDialog({ open, month, budget, saving, error, onClo
                             onChange={(event) => {
                                 const nextPeriod = event.target.value;
                                 setPeriod(nextPeriod);
-                                const nextRange = rangeForPeriod(nextPeriod, startDate);
+                                const referenceIsInRange =
+                                    referenceDate >= startDate && referenceDate <= endDate;
+                                const rangeDate = referenceIsInRange ? referenceDate : startDate;
+                                const nextRange = rangeForPeriod(nextPeriod, rangeDate);
                                 setStartDate(nextRange.startDate);
                                 setEndDate(nextRange.endDate);
                             }}

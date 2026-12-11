@@ -356,6 +356,7 @@ export default function Statistics() {
                     key={editingBudget?.id ?? "new-budget"}
                     open
                     month={editingBudget?.startDate?.slice(0, 7) ?? anchor.slice(0, 7)}
+                    referenceDate={anchor}
                     budget={editingBudget}
                     saving={budgetSaving}
                     error={budgetError}
