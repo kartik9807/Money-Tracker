@@ -2,16 +2,52 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import { CATEGORIES, fieldClass, labelClass } from "../transaction/transactionData.js";
 
+const toDateInput = (date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
+        date.getDate()
+    ).padStart(2, "0")}`;
+
+const rangeForPeriod = (period, dateValue) => {
+    const date = new Date(`${dateValue}T12:00:00`);
+
+    if (period === "weekly") {
+        const mondayOffset = (date.getDay() + 6) % 7;
+        const start = new Date(date);
+        start.setDate(date.getDate() - mondayOffset);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        return { startDate: toDateInput(start), endDate: toDateInput(end) };
+    }
+
+    return {
+        startDate: toDateInput(new Date(date.getFullYear(), date.getMonth(), 1, 12)),
+        endDate: toDateInput(new Date(date.getFullYear(), date.getMonth() + 1, 0, 12)),
+    };
+};
+
 export default function BudgetDialog({ open, month, budget, saving, error, onClose, onSubmit }) {
     const [categoryName, setCategoryName] = useState(budget?.categoryName ?? "Food");
     const [amount, setAmount] = useState(String(budget?.amount ?? ""));
-    const [budgetMonth, setBudgetMonth] = useState(budget?.startDate?.slice(0, 7) ?? month);
+    const [period, setPeriod] = useState(budget?.period ?? "monthly");
+    const initialRange = rangeForPeriod(
+        budget?.period ?? "monthly",
+        budget?.startDate ?? `${month}-01`
+    );
+    const [startDate, setStartDate] = useState(budget?.startDate ?? initialRange.startDate);
+    const [endDate, setEndDate] = useState(budget?.endDate ?? initialRange.endDate);
 
     if (!open) return null;
 
     const submit = (event) => {
         event.preventDefault();
-        onSubmit({ categoryName, amount: Number(amount), month: budgetMonth });
+        if (endDate < startDate) return;
+        onSubmit({
+            categoryName,
+            amount: Number(amount),
+            period,
+            startDate,
+            endDate,
+        });
     };
 
     return (
@@ -30,12 +66,10 @@ export default function BudgetDialog({ open, month, budget, saving, error, onClo
                 <div className="mb-5 flex items-start justify-between gap-4">
                     <div>
                         <h2 id="budget-dialog-title" className="text-lg font-semibold text-[#14201c]">
-                            {budget ? "Edit monthly budget" : "Create a monthly budget"}
+                            {budget ? "Edit budget" : "Create a budget"}
                         </h2>
                         <p className="mt-1 text-sm text-[#5b6b65]">
-                            {budget
-                                ? "Update the category, month, or spending limit."
-                                : "Set a spending limit for an expense category."}
+                            Set a spending limit and date range for an expense category.
                         </p>
                     </div>
                     <button
@@ -70,7 +104,7 @@ export default function BudgetDialog({ open, month, budget, saving, error, onClo
 
                     <div>
                         <label htmlFor="budget-amount" className={labelClass}>
-                            Monthly limit (₹)
+                            {period === "weekly" ? "Weekly" : "Monthly"} limit (₹)
                         </label>
                         <input
                             id="budget-amount"
@@ -86,19 +120,67 @@ export default function BudgetDialog({ open, month, budget, saving, error, onClo
                     </div>
 
                     <div>
-                        <label htmlFor="budget-month" className={labelClass}>
-                            Month
+                        <label htmlFor="budget-period" className={labelClass}>
+                            Budget period
                         </label>
-                        <input
-                            id="budget-month"
-                            type="month"
-                            required
-                            value={budgetMonth}
-                            onChange={(event) => setBudgetMonth(event.target.value)}
+                        <select
+                            id="budget-period"
+                            value={period}
+                            onChange={(event) => {
+                                const nextPeriod = event.target.value;
+                                setPeriod(nextPeriod);
+                                const nextRange = rangeForPeriod(nextPeriod, startDate);
+                                setStartDate(nextRange.startDate);
+                                setEndDate(nextRange.endDate);
+                            }}
                             className={fieldClass}
-                        />
+                        >
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
                     </div>
 
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label htmlFor="budget-start-date" className={labelClass}>
+                                Start date
+                            </label>
+                            <input
+                                id="budget-start-date"
+                                type="date"
+                                required
+                                value={startDate}
+                                onChange={(event) => {
+                                    const nextStartDate = event.target.value;
+                                    setStartDate(nextStartDate);
+                                    if (nextStartDate && endDate < nextStartDate) {
+                                        setEndDate(nextStartDate);
+                                    }
+                                }}
+                                className={fieldClass}
+                            />
+                        </div>
+                        <div>
+                            <label htmlFor="budget-end-date" className={labelClass}>
+                                End date
+                            </label>
+                            <input
+                                id="budget-end-date"
+                                type="date"
+                                required
+                                min={startDate}
+                                value={endDate}
+                                onChange={(event) => setEndDate(event.target.value)}
+                                className={fieldClass}
+                            />
+                        </div>
+                    </div>
+
+                    {endDate < startDate && (
+                        <p role="alert" className="text-sm text-[#b42318]">
+                            End date must be on or after the start date.
+                        </p>
+                    )}
                     {error && (
                         <p role="alert" className="rounded-lg bg-[#fef3f2] px-3 py-2 text-sm text-[#b42318]">
                             {error}

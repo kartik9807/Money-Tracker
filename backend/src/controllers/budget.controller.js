@@ -33,22 +33,56 @@ const findOrCreateCategory = async (userId, name, type) => {
     return category;
 };
 const parseInput = (payload={})=>{
-    const {categoryName,amount,month,period="monthly"} = payload;
+    const {
+        categoryName,
+        amount,
+        month,
+        period="monthly",
+        startDate: startDateValue,
+        endDate: endDateValue,
+    } = payload;
     const NormalizeName = typeof categoryName === 'string' ? categoryName.trim() : "";
     const budgetAmount = Number(amount);
     if(!NormalizeName) throw new ApiError(400,"Budget category is required");
     if(!Number.isFinite(budgetAmount)) throw new ApiError(400,"Please enter valid budget amount");
     if(!categories.includes(NormalizeName)) throw new ApiError(400,"Please enter a valid category listed in the drop down !")
-    if (typeof month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) { //! regex checking if the month format is correct or not
-            throw new ApiError(400, "A valid budget month in YYYY-MM format is required");
+    if (!["weekly", "monthly"].includes(period)) {
+        throw new ApiError(400, "Budget period must be weekly or monthly");
     }
-    const [year,monthNumber] = month.split('-').map(Number);
+
+    let startDate;
+    let endDate;
+    if (startDateValue !== undefined || endDateValue !== undefined) {
+        const parseDate = (value, fieldName) => {
+            if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                throw new ApiError(400, `A valid ${fieldName} in YYYY-MM-DD format is required`);
+            }
+            const date = new Date(`${value}T00:00:00.000Z`);
+            if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+                throw new ApiError(400, `A valid ${fieldName} in YYYY-MM-DD format is required`);
+            }
+            return date;
+        };
+        startDate = parseDate(startDateValue, "start date");
+        endDate = parseDate(endDateValue, "end date");
+        if (startDate > endDate) {
+            throw new ApiError(400, "Budget start date must be before or equal to end date");
+        }
+    } else {
+        if (typeof month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+            throw new ApiError(400, "A valid budget month in YYYY-MM format is required");
+        }
+        const [year,monthNumber] = month.split('-').map(Number);
+        startDate = new Date(Date.UTC(year,monthNumber-1,1));//* monthNumber convert the standard human month to javascript expected index(0-january,11-december)
+        endDate = new Date(Date.UTC(year,monthNumber,0));//* here 0 means the last date of the previous month and that number basically shows the date in that particular month
+    }
+
     return {
         categoryName:NormalizeName,
         amount:budgetAmount,
         period,
-        startDate:new Date(Date.UTC(year,monthNumber-1,1)), //* monthNumber convert the standard human month to javascript expected index(0-january,11-december)
-        endDate:new Date(Date.UTC(year,monthNumber,0)) //* here 0 means the last date of the previous month and that number basically shows the date in that particular month
+        startDate,
+        endDate,
     }
 }
 

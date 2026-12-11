@@ -112,7 +112,7 @@ export default function BudgetPanel({
                         </Banner>
                     )}
 
-                    <ul className="space-y-5 max-h-10">
+                    <ul className="space-y-5 pb-4">
                         {budgets.map((budget) => {
                             const Icon = getCategoryIcon(budget.categoryName);
                             const color = getCategoryColor(budget.categoryName);
