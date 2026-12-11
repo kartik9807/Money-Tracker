@@ -9,6 +9,7 @@ import {
     Sparkles,
     Tag,
     Utensils,
+    CheckCircle2
 } from "lucide-react";
 
 export const PAGE_SIZE = 20;
@@ -45,6 +46,7 @@ export const CATEGORIES = [
     { name: "Beauty", icon: Sparkles },
     { name: "Health", icon: HeartPulse },
     { name: "Education", icon: GraduationCap },
+    {name: "Salary", icon: CheckCircle2},
     { name: "Other", icon: Tag },
 ];
 

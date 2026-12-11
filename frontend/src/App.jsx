@@ -4,7 +4,7 @@ import RegLogin from './pages/RegLogin.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Transactions from './pages/Transactions.jsx'
 import Profile from './pages/Profile.jsx'
-import Payments from './pages/Payments.jsx'
+import AiInsights from './pages/AiInsights.jsx'
 import Statistics from './pages/Statistics.jsx'
 import ProtectedRoute from './components/common/ProtectedRoute.jsx'
 import PublicRoute from './components/common/PublicRoute.jsx'
@@ -34,7 +34,7 @@ function App() {
             <Route element={<AppLayout />}>
                 <Route path="/dashboard" element={<Dashboard />}/>
                 <Route path="/transactions" element={<Transactions />}/>
-                <Route path="/payments" element={<Payments />}/>
+                <Route path="/AiInsights" element={<AiInsights />}/>
                 <Route path="/statistics" element={<Statistics />}/>
                 <Route path="/profile" element={<Profile user={user}/>}/>
             </Route>

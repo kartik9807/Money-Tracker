@@ -14,7 +14,7 @@ export const createTransaction = async(payload)=>{
 export const getTransactions = async({startDate,endDate} = {})=>{
     try {
         const response = await api.get('/transactions/getTransactions', {
-            params: { startDate, endDate },
+            params: { startDate, endDate }, //? The params property tells Axios to append the provided values to the URL as query parameters.
         });
         return response.data;
     } catch (err) {

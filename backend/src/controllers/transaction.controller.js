@@ -58,7 +58,12 @@ const getTransactionStatistics = async (userId, startDate, endDate) => {
         },
         {
             $group:{ //? used to group document in one bucket
-                _id:null, //? null means whole document in one bucket or we can specify that on what basis we have to group
+                _id:null, //* null means whole document in one bucket or we can specify that on what basis we have to group
+                // Because $group uses _id to determine how documents should be grouped.
+                // - _id: null → All documents belong to one group.
+                // - _id: "$type" → Separate groups for income, expense, transfer.
+                // - _id: "$transactionDate" → Separate groups by transaction date (including exact timestamp).
+                // - _id: { date: ..., type: "$type" } → Separate groups by date and type.
                 totalIncome:{
                     $sum:{
                         $cond:[{$eq:["$type","income"]},"$amount",0] //? $eq is equality operator which check the equality and match the written condition
