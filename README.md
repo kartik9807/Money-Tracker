@@ -207,8 +207,6 @@ Visit the local URL displayed by your frontend development server.
 
 **Your Name**
 
-- GitHub: [Your GitHub Profile](YOUR_GITHUB_PROFILE_URL)
-
 ---
 
 ⭐ If you find this project useful, consider giving it a star!
