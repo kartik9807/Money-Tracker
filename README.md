@@ -203,10 +203,4 @@ Visit the local URL displayed by your frontend development server.
 
 ---
 
-## 👨‍💻 Author
-
-**Your Name**
-
----
-
 ⭐ If you find this project useful, consider giving it a star!
