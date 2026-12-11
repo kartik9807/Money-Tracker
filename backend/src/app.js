@@ -28,6 +28,8 @@ import userRouter from "../src/routes/user.route.js"
 import notificationRouter from "../src/routes/notification.route.js"
 import accountRouter from "../src/routes/account.route.js"
 import transactionRouter from "../src/routes/transaction.route.js"
+import statisticsRouter from "../src/routes/statistics.route.js"
+import budgetRouter from "../src/routes/budget.route.js"
 
 //? custom error middleware 
 import { errorHandler } from "./middlewares/error.middleware.js"
@@ -37,6 +39,8 @@ app.use('/api/v1/users',userRouter);
 app.use('/api/v1/notifications',notificationRouter)
 app.use('/api/v1/account',accountRouter)
 app.use('/api/v1/transactions',transactionRouter)
+app.use('/api/v1/statistics',statisticsRouter)
+app.use('/api/v1/budget',budgetRouter)
 
 app.use(errorHandler)
 export default app

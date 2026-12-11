@@ -18,8 +18,8 @@ import {
 const mainNavigation = [
     { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     { name: "Transactions", path: "/transactions", icon: ArrowLeftRight },
-    { name: "Payments", path: "/payments", icon: CreditCard },
     { name: "Statistics", path: "/statistics", icon: BarChart3 },
+    { name: "AI-Insights", path: "/AiInsights", icon: CreditCard },
     { name: "Profile", path: "/profile", icon: User },
 ];
 

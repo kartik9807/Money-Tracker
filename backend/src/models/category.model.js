@@ -9,7 +9,7 @@ const categorySchema = new mongoose.Schema({
     name:{
         type:String,
         required:true,
-        enum:["Food","Social Life","Household","Transport","Apparel","Health","Education","Other"],
+        enum:["Food","Social Life","Culture","Household","Transport","Apparel","Beauty","Health","Education","Salary","Other"],
     },
     type:{
         type:String,
