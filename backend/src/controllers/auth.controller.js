@@ -8,10 +8,12 @@ import jwt from "jsonwebtoken";
 import crypto from 'crypto';
 import ms from "ms";
 
-var options = {
-        httpOnly:true, // blocks client-side JavaScript from accessing the cookie
-        secure:true // Requires HTTPS (highly recommended)
-}
+var cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
+};
 const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 const generateAccessAndRefreshToken = async(userId,req)=>{
@@ -87,8 +89,8 @@ export const registerUser = asyncHandler(async (req,res)=>{
     const {accessToken,refreshToken,refreshModel} = await generateAccessAndRefreshToken(newUser._id,req);
 
     return res.status(201)
-    .cookie("accessToken",accessToken,options)
-    .cookie("refreshToken",refreshToken,options)
+    .cookie("accessToken",accessToken,cookieOptions)
+    .cookie("refreshToken",refreshToken,cookieOptions)
     .json(new ApiResponse(201,newUser,"user created successfully"))
 })
 
@@ -115,8 +117,8 @@ export const LoginUser = asyncHandler(async(req,res)=>{
 
     return res
     .status(200)
-    .cookie('accessToken',accessToken,options)
-    .cookie('refreshToken',refreshToken,options)
+    .cookie('accessToken',accessToken,cookieOptions)
+    .cookie('refreshToken',refreshToken,cookieOptions)
     .json(
         new ApiResponse(200,{user:loggedUser},"User logged in successfully")
     )
@@ -171,7 +173,7 @@ export const generateNewAccessToken = asyncHandler(async(req,res)=>{
     const newAccessToken = await user.generateAccessToken();
     
     return res.status(200)
-    .cookie("accessToken",newAccessToken,options)
+    .cookie("accessToken",newAccessToken,cookieOptions)
     .json(new ApiResponse(200,"New access token generated successfully"))
 })
 
