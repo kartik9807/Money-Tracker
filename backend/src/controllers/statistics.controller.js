@@ -184,7 +184,7 @@ export const getStatistics = asyncHandler(async(req,res)=>{
                         income:{
                             $sum:{$cond:[{$eq:["$type","income"]},"$amount",0]}
                         },
-                        expense:{
+                        expenses:{
                             $sum:{$cond:[{$eq:["$type","expense"]},"$amount",0]}
                         },
                         transfer:{
@@ -197,7 +197,7 @@ export const getStatistics = asyncHandler(async(req,res)=>{
                     $project:{
                         key:"$_id",
                         income:1,
-                        expense:1,
+                        expenses:1,
                         transfer:1,
                     }
                 }
